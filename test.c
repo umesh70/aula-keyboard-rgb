@@ -12,6 +12,25 @@ int main(void)
 
     devs = hid_enumerate(0x258a, 0x010c);
     cur = devs;
+    struct hid_device_info *it_cur = devs;
+    while (it_cur){
+        printf("Device found:\n");
+        printf("  Path: %s\n", it_cur->path);
+        printf("  Vendor ID: %04hx\n", it_cur->vendor_id);
+        printf("  Product ID: %04hx\n", it_cur->product_id);
+        printf("  Serial Number: %ls\n", it_cur->serial_number);
+        printf("  Release Number: %04hx\n", it_cur->release_number);
+        printf("  Manufacturer String: %ls\n", it_cur->manufacturer_string);
+        printf("  Product String: %ls\n", it_cur->product_string);
+        printf("  Usage Page: %04hx\n", it_cur->usage_page);
+        printf("  Usage: %04hx\n", it_cur->usage);
+        printf("  Interface Number: %d\n", it_cur->interface_number);
+        printf("  Bus Type: %d\n", it_cur->bus_type);
+        printf("  Interface Number: %d\n", it_cur->interface_number);
+        printf("\n");
+        
+        it_cur = it_cur->next;
+    }
 
     while (cur) {
         if (cur->interface_number == 0 &&
