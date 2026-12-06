@@ -1,4 +1,4 @@
-# aula_contol-f87
+# aula-keyboard-rgb
 
 Controlling the RGB backlight of an **AULA F87 PRO** gaming keyboard
 (USB `258a:010c`, enumerates as "BY Tech Gaming Keyboard") from **Linux**, in C,
