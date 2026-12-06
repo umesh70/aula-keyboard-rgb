@@ -80,3 +80,8 @@ jupyter notebook notes.ipynb     # or VS Code / any .ipynb viewer
 Solid-colour control is done. Still to decode (see the end of `notes.ipynb`):
 per-key colours, reading current state back, and the `5a a5` framing / commit
 bytes so packets can be built from scratch rather than replayed.
+
+## License
+
+MIT — see [LICENSE](LICENSE). You're free to use and build on this; please keep
+the copyright notice and credit the original author.
