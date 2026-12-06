@@ -8,6 +8,8 @@ This is a learning / reverse-engineering project. The keyboard's RGB protocol is
 proprietary, so it was worked out from scratch by reading the HID report
 descriptor and sniffing the vendor app's USB traffic.
 
+_Last updated: 2026-12-06 — solid-colour + brightness control working._
+
 ## What works today
 
 - Set the whole keyboard to any solid colour and brightness from your own code:
