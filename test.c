@@ -4,7 +4,7 @@
 #include <unistd.h>
 #include <hidapi.h>
 #include <string.h>
-#include "rgb_frames.h"
+#include "aula/rgb_frames.h"
 
 #define WRITE_GAP_US 3000   /* pace feature writes so the firmware keeps up */
 
