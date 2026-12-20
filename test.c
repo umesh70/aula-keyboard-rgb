@@ -162,6 +162,6 @@ int main(int argc, char **argv)
 
     hid_close(handle);
     hid_exit();
-    return rc == 0 ? 0 : 1;
+    return rc == 0 ? 0 : 1;  
 }
     

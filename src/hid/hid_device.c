@@ -1,29 +1,40 @@
-/* hid_device.c -- AULA F87 vendor HID driver (implementation)
- *
- * Fill in the three functions below. The captured 520-byte frames and the
- * field-offset defines (OFF_R / OFF_G / OFF_B / OFF_BRIGHT, NUM_FRAMES,
- * frames[], frame_lens[]) live in include/aula/rgb_frames.h.
- */
+
 
 #include "aula/hid_device.h"
-/* #include "aula/rgb_frames.h" */
+#include "aula/log.h"
+#include "aula/rgb_frames.h" 
 #include <string.h>
 #include <unistd.h>
 
 #define WRITE_GAP_US 3000   /* pacing between writes -- see header note */
 
-hid_device *hid_device_open(void)
-{
-    /* TODO:
-     *   1. hid_init()
-     *   2. devs = hid_enumerate(AULA_VID, AULA_PID)
-     *   3. walk devs; pick the node where
-     *        interface_number == 1 && usage_page == 0x01 && usage == 0x80
-     *   4. hid_open_path(cur->path)
-     *   5. hid_free_enumeration(devs)
-     *   6. if nothing opened, hid_exit() and return NULL
-     */
-    return NULL;
+hid_device *hid_device_open(void){
+    hid_device *handle = NULL;
+    struct hid_device_info *devs, *cur;
+
+    if (hid_init() < 0) {
+        log_error("hid_init() failed\n");
+        return NULL;
+    }
+    devs = hid_enumerate(AULA_VID, AULA_PID);
+    for (cur = devs; cur; cur = cur->next) {
+        if (cur->interface_number == 1 &&
+            cur->usage_page == 0x01 &&
+            cur->usage == 0x80) {
+            log_opened(cur->path);
+            handle = hid_open_path(cur->path);
+            break;
+        }
+    }
+
+    hid_free_enumeration(devs);
+
+    if (!handle) {
+        log_not_found();
+        hid_exit();
+        return NULL;
+    }
+    return handle;
 }
 
 int hid_device_apply(hid_device *handle,
@@ -31,19 +42,35 @@ int hid_device_apply(hid_device *handle,
                      unsigned char brightness)
 {
     (void)handle; (void)r; (void)g; (void)b; (void)brightness;
+    for (int k = 0; k < NUM_FRAMES; k++) {
+        unsigned char buf[520];
+        memcpy(buf, frames[k], frame_lens[k]); /* buf[0] is already 0x06 */
 
-    /* TODO: for k = 0 .. NUM_FRAMES-1:
-     *   - memcpy frames[k] into a 520-byte buf (buf[0] is already 0x06)
-     *   - k == 2 (write 3): buf[OFF_R]=r; buf[OFF_G]=g; buf[OFF_B]=b;
-     *   - k == 1 (write 2): if (brightness) buf[OFF_BRIGHT] = brightness;
-     *   - hid_send_feature_report(handle, buf, frame_lens[k])  (-1 => fail)
-     *   - usleep(WRITE_GAP_US)   <-- do NOT skip, or the backlight blanks
-     */
-    return -1;
+        if (k == 2) { /* write 3 carries colour */
+            buf[OFF_R] = r;
+            buf[OFF_G] = g;
+            buf[OFF_B] = b;
+        }
+        if (k == 1 && brightness) { /* write 2 carries brightness */
+            buf[OFF_BRIGHT] = brightness; /* 1..4 */
+        }
+
+        int n = hid_send_feature_report(handle, buf, frame_lens[k]);
+        if (n < 0) {
+            log_write(k, n, hid_error(handle));
+            return -1;
+        }
+        log_write(k, n, NULL);
+        usleep(WRITE_GAP_US); /* let the firmware digest before the next write */
+    }
+
+    return 0;
 }
 
 void hid_device_close(hid_device *handle)
 {
-    (void)handle;
-    /* TODO: hid_close(handle); hid_exit(); */
+    if (handle) {
+        hid_close(handle);
+        hid_exit();
+    }
 }
