@@ -6,7 +6,10 @@
 #include <string.h>
 #include <unistd.h>
 
-#define WRITE_GAP_US 3000   /* pacing between writes -- see header note */
+#define WRITE_GAP_US 80000  /* ~80ms between writes -- matches the vendor app's
+                             * observed pacing (~60-90ms in the capture). 3ms was
+                             * too tight: the firmware stalled/blanked on the first
+                             * apply and only the second took. */
 
 hid_device *hid_device_open(void){
     hid_device *handle = NULL;
